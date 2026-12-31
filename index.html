@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel election</title><link rel="stylesheet" href="style.css">
+<main><h1 id="title">Panel election</h1>
+<p id="info">Loading the poll…</p>
+<section id="login"><input id="code" placeholder="Your voting code" autocomplete="off"><button id="go">Open my ballot</button></section>
+<section id="ballot" hidden><div id="list"></div><p id="count"></p><button id="cast">Cast my vote</button></section>
+<p id="msg" role="status"></p></main>
+<script src="config.js"></script>
+<script>
+let poll, code;
+const picked = () => [...document.querySelectorAll("#list input:checked")].map(i => i.value);
+function tick() {
+  if (!poll.end) return;
+  const s = Math.max(0, Math.floor((poll.end - Date.now()) / 1000));
+  $("info").textContent = !poll.open || !s ? "Voting is closed." : `Time left: ${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`;
+}
+api("status").then(p => {
+  poll = p; $("title").textContent = p.title;
+  $("info").textContent = p.open ? "Voting is open." : "Voting is closed.";
+  $("login").hidden = !p.open; tick(); setInterval(tick, 1000);
+}).catch(e => say(e.message));
+$("go").onclick = async () => {
+  say("Checking your code…");
+  try {
+    code = $("code").value.trim().toUpperCase();
+    const r = await api("ballot", { code });
+    const posts = [...new Set(r.candidates.map(c => c.post))];
+    $("list").replaceChildren(...posts.map((post, n) => el("div", {}, el("h2", { textContent: post }),
+      ...r.candidates.filter(c => c.post === post).map(c =>
+        el("label", { className: "pick" }, el("input", { type: "radio", name: "post" + n, value: c.id }), c.name)))));
+    const update = () => $("count").textContent = `${picked().length} of ${posts.length} designations chosen`;
+    $("list").onchange = update;
+    update(); $("login").hidden = true; $("ballot").hidden = false; say(`Hello ${r.name}. Pick one person for each designation.`);
+  } catch (e) { say(e.message); }
+};
+$("cast").onclick = async () => {
+  const choices = picked();
+  if (!choices.length) return say("Choose at least one candidate.");
+  if (!confirm("Cast this vote? You can't change it later.")) return;
+  $("cast").disabled = true; say("Sending your vote…");
+  try { await api("vote", { code, choices }); $("ballot").hidden = true; say("Your vote is recorded. Thank you."); }
+  catch (e) { say(e.message); $("cast").disabled = false; }
+};
+</script></html>

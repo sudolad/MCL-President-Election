@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Election admin</title><link rel="stylesheet" href="style.css">
+<main><h1>Election admin</h1><p id="msg" role="status"></p>
+<section id="login"><input id="key" type="password" placeholder="Admin password"><button id="go">Sign in</button></section>
+<div id="panel" hidden>
+<section><h2>Progress</h2><p id="turnout"></p><progress id="bar" max="1" value="0"></progress><table id="results"></table>
+<button id="refresh">Refresh</button><button id="xlsx">Download Excel</button></section>
+<section><h2>Poll controls</h2>
+<p><input id="title" placeholder="Poll title"></p>
+<p><label>Closes at <input id="end" type="datetime-local"></label></p>
+<button id="save">Save settings</button><button id="open">Open voting</button><button id="close">Close voting</button><button id="reset">Erase all votes</button></section>
+<section><h2>Candidates</h2><input id="cpost" placeholder="Designation, e.g. Secretary"><input id="cname" placeholder="Candidate name"><button id="cadd">Add candidate</button><table id="cands"></table></section>
+<section><h2>Voters</h2><input id="vname" placeholder="Member name"><button id="vadd">Add voter</button><table id="voters"></table></section>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script>
+let key, d;
+async function run(action, data = {}) {
+  say("Working…");
+  try { d = await api(action, { key, ...data }); render(); say("Updated " + new Date().toLocaleTimeString()); }
+  catch (e) { say(e.message); }
+}
+const row = (...cells) => el("tr", {}, ...cells.map(c => el("td", {}, c)));
+const remove = (action, id, name) => el("button", { textContent: "Remove",
+  onclick: () => confirm(`Remove ${name}?`) && run(action, { id }) });
+const ranked = () => [...d.candidates].sort((a, b) => a.post.localeCompare(b.post) || b.votes - a.votes);
+function render() {
+  $("login").hidden = true; $("panel").hidden = false;
+  const done = d.voters.filter(v => v.voted).length, s = d.settings;
+  $("turnout").textContent = `${s.open ? "Open" : "Closed"}. ${done} of ${d.voters.length} members have voted.`;
+  $("bar").value = d.voters.length ? done / d.voters.length : 0;
+  $("results").replaceChildren(row("Designation", "Candidate", "Votes"), ...ranked().map(c => row(c.post, c.name, String(c.votes))));
+  if (!["title","end"].includes(document.activeElement.id)) {
+    $("title").value = s.title;
+    $("end").value = s.end ? new Date(s.end - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
+  }
+  $("cands").replaceChildren(...d.candidates.map(c => row(c.post, c.name, remove("removeCandidate", c.id, c.name))));
+  $("voters").replaceChildren(row("Name", "Code", "Voted", ""), ...d.voters.map(v =>
+    row(v.name, v.code, v.voted ? "Yes" : "No", v.voted ? "" : remove("removeVoter", v.code, v.name))));
+}
+$("go").onclick = () => { key = $("key").value; run("admin"); };
+$("refresh").onclick = () => run("admin");
+setInterval(() => d && !document.hidden && run("admin"), 30000);
+$("save").onclick = () => run("settings", { title: $("title").value,
+  end: $("end").value ? new Date($("end").value).getTime() : 0 });
+$("open").onclick = () => run("toggle", { open: true });
+$("close").onclick = () => run("toggle", { open: false });
+$("reset").onclick = () => prompt("Type ERASE to delete all votes") === "ERASE" && run("reset");
+for (const [p, action] of [["c", "addCandidate"], ["v", "addVoter"]])
+  $(p + "add").onclick = () => { run(action, { name: $(p + "name").value, post: p === "c" ? $("cpost").value : "" }); $(p + "name").value = ""; };
+$("xlsx").onclick = async () => {
+  await run("admin");
+  const wb = XLSX.utils.book_new();
+  const sheet = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), name);
+  sheet("Results", [["Designation", "Rank", "Candidate", "Votes"], ...ranked().map((c, i, a) => [c.post, a.filter(x => x.post === c.post && x.votes > c.votes).length + 1, c.name, c.votes])]);
+  sheet("Turnout", [["Member", "Voted"], ...d.voters.map(v => [v.name, v.voted ? "Yes" : "No"])]);
+  XLSX.writeFile(wb, "panel-election-results.xlsx");
+};
+</script></html>

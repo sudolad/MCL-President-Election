@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap');
+:root{--bg:#eef1f6;--card:#fff;--ink:#17214a;--accent:#5b2bd9;--mark:#ffd43b;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10152b;--card:#1b2243;--ink:#eef1f6;--accent:#a68bff;--mark:#5c4a00}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px}
+h1{font-size:2.4rem;line-height:1.1;font-weight:800;border-bottom:4px solid var(--ink);padding-bottom:12px}
+section{background:var(--card);padding:16px;margin:16px 0;border-radius:6px;overflow-x:auto}
+input,button{font:inherit;padding:10px;margin:4px 4px 4px 0;border:2px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink)}
+button{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600;cursor:pointer}
+label.pick{display:flex;gap:12px;align-items:center;padding:14px;border-bottom:1px solid var(--ink);cursor:pointer}
+label.pick:has(:checked){background:var(--mark)}
+input[type=radio]{width:22px;height:22px;accent-color:var(--accent)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid #8886}
+progress{width:100%;accent-color:var(--accent)}
+[hidden]{display:none!important}
