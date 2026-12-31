@@ -195,3 +195,26 @@ progress::-moz-progress-bar { background: var(--accent); }
 }
 .status-pill.is-open { color: #48c76a; border-color: #1d4c2a; background: #102016; }
 .status-pill.is-closed { color: #d66a73; border-color: #51242a; background: #211114; }
+
+
+/* Supplied PNG controls, scaled to match the PDF reference. */
+.ghost img {
+  display: block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  opacity: .78;
+}
+.ghost:hover img { opacity: 1; }
+.poll-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.poll-action img {
+  display: block;
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+}
