@@ -6,7 +6,7 @@
 <div id="panel" class="grid" hidden>
 <div><h2>Progress<span><button class="ghost" id="refresh" title="Refresh" aria-label="Refresh">⟳</button><button class="ghost" id="xlsx" title="Download Excel" aria-label="Download Excel">⤓</button></span></h2>
 <div class="card"><p class="dim" id="turnout"></p><progress id="bar" max="1" value="0"></progress><div id="results"></div></div>
-<h2>Voters</h2><div class="card"><input id="vname" placeholder="Voter Name"><button id="vadd">Add</button><div id="voters"></div></div></div>
+<h2>Candidates</h2><div class="card"><input id="vname" placeholder="Voter Name"><button id="vadd">Add</button><div id="voters"></div></div></div>
 <div><h2>Poll Controls<span><button class="ghost" id="reset" title="Erase all votes" aria-label="Erase all votes">🗑</button><button class="ghost" id="save" title="Save closing time" aria-label="Save closing time">💾</button></span></h2>
 <div class="card"><label>Closes on <input id="end" type="datetime-local"></label><button class="green" id="open">Open Voting</button> <button class="red" id="close">Close Voting</button></div>
 <h2>Candidates</h2><div class="card"><input id="cpost" placeholder="Designation"><input id="cname" placeholder="Candidate Name"><button id="cadd">Add</button><div id="cands"></div></div></div>
@@ -28,7 +28,7 @@ const ranked = () => [...d.candidates].sort((a, b) => a.post.localeCompare(b.pos
 function render() {
   $("login").hidden = true; $("panel").hidden = false;
   const done = d.voters.filter(v => v.voted).length, s = d.settings;
-  $("turnout").textContent = `${s.open ? "Open" : "Closed"}. ${done} of ${d.voters.length} members have voted.`;
+  $("turnout").textContent = `${done} / ${d.voters.length} members have voted`;
   $("bar").value = d.voters.length ? done / d.voters.length : 0;
   $("results").replaceChildren(...ranked().flatMap((c, n, a) => {
     const first = !n || a[n-1].post !== c.post;
