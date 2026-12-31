@@ -4,11 +4,11 @@
 <section id="login"><h2><span><span class="lead">Admin</span> Portal</span></h2><input id="key" type="password" placeholder="admin pass"><button id="go">Log In</button></section>
 <p id="msg" role="status" class="dim"></p>
 <div id="panel" class="grid" hidden>
-<div><h2>Progress<span><button class="ghost" id="refresh" title="Refresh" aria-label="Refresh">⟳</button><button class="ghost" id="xlsx" title="Download Excel" aria-label="Download Excel">⤓</button></span></h2>
+<div><h2>Progress<span><button class="ghost" id="refresh" title="Refresh" aria-label="Refresh"><img src="icons/refresh.png" alt=""></button><button class="ghost" id="xlsx" title="Download Excel" aria-label="Download Excel"><img src="icons/download.png" alt=""></button></span></h2>
 <div class="card"><p class="dim" id="turnout"></p><progress id="bar" max="1" value="0"></progress><div id="results"></div></div>
 <h2>Candidates</h2><div class="card"><input id="vname" placeholder="Voter Name"><button id="vadd">Add</button><div id="voters"></div></div></div>
-<div><h2>Poll Controls<span><button class="ghost" id="reset" title="Erase all votes" aria-label="Erase all votes">🗑</button><button class="ghost" id="save" title="Save closing time" aria-label="Save closing time">💾</button></span></h2>
-<div class="card"><label>Closes on <input id="end" type="datetime-local"></label><button class="green" id="open">Open Voting</button> <button class="red" id="close">Close Voting</button></div>
+<div><h2>Poll Controls <span class="poll-heading"><span id="poll-status" class="status-pill" role="status">Closed</span><span class="heading-actions"><button class="ghost" id="reset" title="Erase all votes" aria-label="Erase all votes"><img src="icons/delete.png" alt=""></button><button class="ghost" id="save" title="Save closing time" aria-label="Save closing time"><img src="icons/save.png" alt=""></button></span></span></h2>
+<div class="card"><label>Closes on <input id="end" type="datetime-local"></label><button class="green poll-action" id="open"><img src="icons/open.png" alt="">Open Voting</button> <button class="red poll-action" id="close"><img src="icons/close.png" alt="">Close Voting</button></div>
 <h2>Candidates</h2><div class="card"><input id="cpost" placeholder="Designation"><input id="cname" placeholder="Candidate Name"><button id="cadd">Add</button><div id="cands"></div></div></div>
 </div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -27,7 +27,7 @@ const remove = (action, id, name) => el("button", { textContent: "✕", classNam
 const ranked = () => [...d.candidates].sort((a, b) => a.post.localeCompare(b.post) || b.votes - a.votes);
 function render() {
   $("login").hidden = true; $("panel").hidden = false;
-  const done = d.voters.filter(v => v.voted).length, s = d.settings;
+  const done = d.voters.filter(v => v.voted).length, s = d.settings;\n  const status = $("poll-status");\n  status.textContent = s.open ? "Open" : "Closed";\n  status.classList.toggle("is-open", !!s.open);\n  status.classList.toggle("is-closed", !s.open);
   $("turnout").textContent = `${done} / ${d.voters.length} members have voted`;
   $("bar").value = d.voters.length ? done / d.voters.length : 0;
   $("results").replaceChildren(...ranked().flatMap((c, n, a) => {
