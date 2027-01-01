@@ -27,7 +27,11 @@ const remove = (action, id, name) => el("button", { textContent: "✕", classNam
 const ranked = () => [...d.candidates].sort((a, b) => a.post.localeCompare(b.post) || b.votes - a.votes);
 function render() {
   $("login").hidden = true; $("panel").hidden = false;
-  const done = d.voters.filter(v => v.voted).length, s = d.settings;\n  const status = $("poll-status");\n  status.textContent = s.open ? "Open" : "Closed";\n  status.classList.toggle("is-open", !!s.open);\n  status.classList.toggle("is-closed", !s.open);
+  const done = d.voters.filter(v => v.voted).length, s = d.settings;
+  const status = $("poll-status");
+  status.textContent = s.open ? "Open" : "Closed";
+  status.classList.toggle("is-open", !!s.open);
+  status.classList.toggle("is-closed", !s.open);
   $("turnout").textContent = `${done} / ${d.voters.length} members have voted`;
   $("bar").value = d.voters.length ? done / d.voters.length : 0;
   $("results").replaceChildren(...ranked().flatMap((c, n, a) => {
